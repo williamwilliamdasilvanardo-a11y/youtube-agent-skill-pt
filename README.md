@@ -27,6 +27,14 @@ português. Use a nota como um alerta, não como uma previsão.
 
 ## Instalação
 
+Como plugin, no Claude Code:
+
+```
+/plugin install youtube-agent --marketplace williamwilliamdasilvanardo-a11y/youtube-agent-skill-pt
+```
+
+Ou copiando as skills:
+
 ```bash
 git clone https://github.com/williamwilliamdasilvanardo-a11y/youtube-agent-skill-pt.git
 cp -r youtube-agent-skill-pt/skills/yt-* ~/.claude/skills/
