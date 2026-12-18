@@ -1,0 +1,330 @@
+{
+ "version": "1.0-pt",
+ "note": "21 fórmulas de gancho para YouTube. No YouTube, o gancho são os primeiros 15 segundos e ele tem três trabalhos: confirmar o clique que o título prometeu, abrir uma pergunta que o espectador não consegue fechar e provar que a recompensa existe. Um gancho que só faz o terceiro é um resumo, e vaza. Cada fórmula traz o formato, um exemplo pronto, quando ela falha e os padrões que o hookscore.py usa para classificar a fala transcrita. Os padrões valem para português e inglês e são comparados com o texto em minúsculas e sem acento.",
+ "rules": [
+  "Confirme o título na primeira frase. Um gancho que ignora o próprio título é o motivo de as pessoas saírem aos 0:08.",
+  "Uma ideia só. Um gancho com duas promessas não cumpre nenhuma.",
+  "Específico ganha de grande. 'De 400 para 200 mil em sete meses' rende mais que 'crescimento enorme'.",
+  "Se prometeu mostrar algo, mostre em até 20 segundos.",
+  "Nunca abra dizendo quem você é. O pedido de inscrição ainda não foi merecido."
+ ],
+ "hooks": [
+  {
+   "id": "the-statistic",
+   "name": "A Estatística",
+   "shape": "Um número que o espectador não conhecia, dito sem rodeio, e depois a consequência.",
+   "example": "97% das pessoas que começam um canal desistem antes do vídeo 30. Veja o que os outros 3% fazem diferente.",
+   "fails_when": "Morre se o número for vago ou impossível de checar. Diga a fonte em voz alta.",
+   "match": [
+    "\\b\\d+(\\.\\d+)?\\s?%",
+    "\\b\\d+ (out of|in) \\d+\\b",
+    "\\b\\d{2,}(,\\d{3})+\\b",
+    "\\b\\d+ (de cada|em cada) \\d+\\b",
+    "\\b\\d{1,3}(\\.\\d{3})+\\b"
+   ]
+  },
+  {
+   "id": "someone-elses-result",
+   "name": "O Resultado de Outra Pessoa",
+   "shape": "O resultado de alguém com nome, e depois o mecanismo.",
+   "example": "Este canal foi de 400 para 200 mil inscritos em sete meses com um formato só. Eu mapeei qual.",
+   "fails_when": "Não invente o número. Se não puder dizer o nome do canal, use outra fórmula.",
+   "match": [
+    "\\bthis (channel|guy|creator|account)\\b",
+    "\\bwent from .* to\\b",
+    "\\bin (a|one|two|three|\\d+) (week|month|year)s?\\b",
+    "\\b(este|esse) (canal|cara|criador|perfil)\\b",
+    "\\b(foi|saiu|passou) de .* (para|pra)\\b",
+    "\\bem (uma|um|duas|dois|tres|\\d+) (semanas?|mes|meses|anos?)\\b"
+   ]
+  },
+  {
+   "id": "the-mistake",
+   "name": "O Erro",
+   "shape": "Diga o erro que o espectador provavelmente está cometendo agora.",
+   "example": "Os seus primeiros 30 segundos são o motivo de ninguém terminar seus vídeos. Não é o tema.",
+   "fails_when": "Só funciona se o erro for comum e o espectador conseguir conferir em um segundo.",
+   "match": [
+    "\\byou('re| are) (probably |still )?(doing|making)\\b",
+    "\\bthe (mistake|reason) (everyone|most people|nobody)\\b",
+    "\\bstop (doing )?\\b",
+    "\\b(voce|vc) (provavelmente |ainda )?(esta|ta) (fazendo|cometendo|errando)\\b",
+    "\\bo (erro|motivo) que (todo mundo|a maioria|ninguem)\\b",
+    "\\bpare de\\b"
+   ]
+  },
+  {
+   "id": "contrarian-flip",
+   "name": "A Virada do Contra",
+   "shape": "Diga o conselho que todo mundo aceita, e depois rejeite.",
+   "example": "Todo mundo diz para postar todo dia. Eu postei uma vez por semana durante um ano e tripliquei o canal.",
+   "fails_when": "Precisa de prova nos 15 segundos seguintes, ou soa como ser do contra só por ser.",
+   "match": [
+    "\\beveryone (says|thinks|tells you)\\b",
+    "\\bis (actually )?wrong\\b",
+    "\\bnobody (tells|talks about)\\b",
+    "\\btodo mundo (diz|fala|acha|pensa|te diz)\\b",
+    "\\besta (totalmente |completamente )?errad[oa]s?\\b",
+    "\\bninguem (te conta|te fala|fala|comenta)\\b"
+   ]
+  },
+  {
+   "id": "the-reveal",
+   "name": "A Revelação",
+   "shape": "Prometa mostrar uma coisa específica, e depois mostre.",
+   "example": "Vou te mostrar, na tela, o prompt exato que escreveu este vídeo.",
+   "fails_when": "Você precisa mostrar de verdade, e cedo. Uma revelação aos 8:00 é uma queda de retenção no 1:00.",
+   "match": [
+    "\\bI('m| am) going to show you\\b",
+    "\\bhere('s| is) (the|exactly)\\b",
+    "\\bon screen\\b",
+    "\\bvou (te |lhe )?mostrar\\b",
+    "\\baqui (esta|estao|ta) (o|a|os|as|exatamente)\\b",
+    "\\bna tela\\b"
+   ]
+  },
+  {
+   "id": "the-superlative",
+   "name": "O Superlativo",
+   "shape": "O melhor, o pior ou o mais rápido de uma categoria.",
+   "example": "Este é o jeito mais rápido de transformar um vídeo longo em trinta Shorts.",
+   "fails_when": "Superlativo é barato. Mereça dizendo o que ele superou.",
+   "match": [
+    "\\bthe (best|worst|fastest|easiest|only)\\b",
+    "\\bnumber one\\b",
+    "\\b(o|a|os|as) (melhor|melhores|pior|piores|maior|maiores|unic[oa]s?)\\b",
+    "\\bmais (rapid|facil|letal|perigos|fort|antig)\\w*\\b",
+    "\\bnumero um\\b"
+   ]
+  },
+  {
+   "id": "the-clock",
+   "name": "O Relógio",
+   "shape": "Ponha um limite de tempo na recompensa.",
+   "example": "Nos próximos seis minutos você vai ter título, thumbnail e roteiro do seu próximo vídeo.",
+   "fails_when": "O relógio tem que ser verdade. Estoure o tempo e o gancho do próximo vídeo não é levado a sério.",
+   "match": [
+    "\\bin (the next )?\\d+ (seconds|minutes|hours)\\b",
+    "\\bby the end of this video\\b",
+    "\\bunder \\d+\\b",
+    "\\b(em|nos proximos) \\d+ (segundos|minutos|horas)\\b",
+    "\\bate o final (deste|desse) video\\b",
+    "\\bem menos de \\d+\\b"
+   ]
+  },
+  {
+   "id": "i-tried-it",
+   "name": "Eu Testei",
+   "shape": "Um experimento em primeira pessoa, com o custo dito.",
+   "example": "Deixei uma IA cuidar do meu canal por 30 dias. Não encostei nos uploads.",
+   "fails_when": "Precisa de um custo real - tempo, dinheiro, risco - senão não tem nada em jogo.",
+   "match": [
+    "\\bI (tried|spent|tested|let|gave)\\b",
+    "\\bfor \\d+ (days|weeks|months)\\b",
+    "\\bso you don'?t have to\\b",
+    "\\b(eu )?(testei|tentei|gastei|deixei)\\b",
+    "\\bpor \\d+ (dias|semanas|meses|anos)\\b",
+    "\\b(pra|para) (voce|vc) nao (precisar|ter que)\\b"
+   ]
+  },
+  {
+   "id": "the-question",
+   "name": "A Pergunta",
+   "shape": "Faça a pergunta exata que o espectador digitou na busca.",
+   "example": "Por que seus vídeos morrem aos 30 segundos se o tema é bom?",
+   "fails_when": "Tem que ser a pergunta do espectador, não a sua. Tire dos seus próprios comentários.",
+   "match": [
+    "^(why|how|what|when|should|can|do|does|is)\\b",
+    "\\?\\s*$",
+    "^(por que|como|o que|quando|qual|quais|sera que|deveria|da pra|e possivel)\\b"
+   ]
+  },
+  {
+   "id": "the-before-after",
+   "name": "Antes e Depois",
+   "shape": "Dois estados, um corte entre eles.",
+   "example": "Essa era minha thumbnail. Essa é minha thumbnail agora. Mesmo vídeo, quatro vezes mais cliques.",
+   "fails_when": "Só funciona com imagem. Não use num vídeo que é só você falando para a câmera.",
+   "match": [
+    "\\bbefore\\b.*\\bafter\\b",
+    "\\bthis was\\b.*\\bthis is\\b",
+    "\\bused to\\b",
+    "\\bantes\\b.*\\bdepois\\b",
+    "\\b(isso|essa|esse|esta|este) era\\b.*\\b(isso|essa|esse|esta|este) e\\b",
+    "\\bcostumava\\b"
+   ]
+  },
+  {
+   "id": "the-teardown",
+   "name": "O Raio-X",
+   "shape": "Desmonte uma coisa real em público.",
+   "example": "Peguei os nove vídeos de IA mais vistos do mês e destrinchei o que os títulos têm em comum.",
+   "fails_when": "Diga o que pegou e quantos. Raio-X de um exemplo só é história, não análise.",
+   "match": [
+    "\\b(broke|break|breaking) (it )?down\\b",
+    "\\bteardown\\b",
+    "\\banalys(ed|ed|is|e)\\b",
+    "\\bI pulled\\b",
+    "\\b(destrinch|desmont|analis)\\w*\\b",
+    "\\braio[- ]?x\\b",
+    "\\b(eu )?(peguei|separei|juntei)\\b"
+   ]
+  },
+  {
+   "id": "the-stack",
+   "name": "A Combinação",
+   "shape": "Duas ferramentas com nome, juntas, num resultado só.",
+   "example": "O Claude mais a exportação do seu YouTube Studio te dão o calendário da semana que vem em um prompt só.",
+   "fails_when": "As duas ferramentas precisam ter nome, e o resultado precisa das duas.",
+   "match": [
+    "\\b\\w+ (plus|\\+) \\w+\\b",
+    "\\bcombine\\b",
+    "\\btogether\\b",
+    "\\bjunto com\\b",
+    "\\bcombin(ar|ando|ei|e|ou)\\b",
+    "\\bjunt(ar|ando|os|as|ei)\\b"
+   ]
+  },
+  {
+   "id": "the-warning",
+   "name": "O Alerta",
+   "shape": "Um custo que o espectador está prestes a pagar.",
+   "example": "Não suba mais nenhum vídeo antes de conferir esta configuração.",
+   "fails_when": "Se o custo for pequeno, o gancho é mentira. Guarde para quando valer.",
+   "match": [
+    "\\bdo not\\b",
+    "\\bdon'?t (upload|post|publish|start)\\b",
+    "\\bbefore you\\b",
+    "\\bstop\\b",
+    "\\bnao (suba|poste|publique|comece|faca|confie|acredite|grave|use)\\b",
+    "\\bantes de (voce|vc|subir|postar|publicar|gravar)\\b",
+    "\\bpare\\b",
+    "\\bcuidado\\b"
+   ]
+  },
+  {
+   "id": "the-list",
+   "name": "A Lista",
+   "shape": "Um conjunto contado, com o número já na primeira frase.",
+   "example": "Sete coisas que eu faria diferente se começasse um canal em 2026.",
+   "fails_when": "O número tem que ser exato e cada item tem que ser diferente dos outros.",
+   "match": [
+    "^\\d+ \\w+",
+    "\\b(here are|these are) \\d+\\b",
+    "\\b(aqui estao|estes sao|estas sao|esses sao|essas sao) (os |as )?\\d+\\b"
+   ]
+  },
+  {
+   "id": "the-receipt",
+   "name": "A Prova",
+   "shape": "Mostre o material primeiro, explique depois.",
+   "example": "Esta é a página de estatísticas. Este vídeo fez 40% do tempo de exibição do canal. Veja por quê.",
+   "fails_when": "Precisa de uma captura de tela de verdade. Prova descrita não é prova.",
+   "match": [
+    "\\bthis is (the|my)\\b",
+    "\\bscreenshot\\b",
+    "\\bproof\\b",
+    "\\breceipts?\\b",
+    "\\b(este|esta|esse|essa|isso|isto) e (o|a|meu|minha)\\b",
+    "\\b(print|captura de tela)\\b",
+    "\\bprova\\b",
+    "\\bcomprovante\\b"
+   ]
+  },
+  {
+   "id": "the-insider",
+   "name": "Informação de Dentro",
+   "shape": "Informação de dentro de um sistema.",
+   "example": "O YouTube te diz quais vídeos estão indo mal. Quase ninguém abre esse relatório.",
+   "fails_when": "Não diga que tem um acesso de dentro que você não tem.",
+   "match": [
+    "\\b(nobody|almost nobody|most people) (knows?|opens?|uses?)\\b",
+    "\\bhidden\\b",
+    "\\bburied\\b",
+    "\\b(ninguem|quase ninguem|pouca gente|a maioria das pessoas) (sabe|abre|usa|conhece|percebe|repara)\\b",
+    "\\bescondid[oa]s?\\b",
+    "\\benterrad[oa]s?\\b"
+   ]
+  },
+  {
+   "id": "the-impossible",
+   "name": "A Afirmação Impossível",
+   "shape": "Diga algo que parece mentira, e depois prove.",
+   "example": "Dá para escrever, titular, fazer a thumbnail e agendar uma semana de vídeos sem abrir nenhum editor.",
+   "fails_when": "A prova tem que começar em até 20 segundos, ou vira caça-clique.",
+   "match": [
+    "\\bwithout\\b",
+    "\\bnever\\b",
+    "\\bin one\\b",
+    "\\bzero\\b",
+    "\\bsem\\b",
+    "\\bnunca\\b",
+    "\\b(em um|em uma|num|numa) so\\b",
+    "\\bzero\\b"
+   ]
+  },
+  {
+   "id": "the-comparison",
+   "name": "A Comparação",
+   "shape": "Duas opções com nome, uma vencedora.",
+   "example": "Escrevi o mesmo vídeo de três jeitos. Um segurou 62% da audiência e os outros dois não.",
+   "fails_when": "Diga em voz alta qual perdeu. Comparação sem perdedor é propaganda.",
+   "match": [
+    "\\bvs\\.?\\b",
+    "\\bversus\\b",
+    "\\bwhich (one )?(is|wins)\\b",
+    "\\bsame .* (three|two) ways\\b",
+    "\\bcontra\\b",
+    "\\bqual (deles |delas )?(e melhor|ganha|vence)\\b",
+    "\\bo mesmo .* de (tres|duas|dois) (jeitos|formas|maneiras)\\b"
+   ]
+  },
+  {
+   "id": "the-origin",
+   "name": "A Origem",
+   "shape": "De onde um resultado realmente veio.",
+   "example": "Todo vídeo deste canal começa no mesmo arquivo de 12 linhas. Aqui está ele.",
+   "fails_when": "Funciona uma vez por canal. É uma revelação sobre você, e você só tem uma.",
+   "match": [
+    "\\bevery (video|post) .* starts\\b",
+    "\\bit all (starts|started)\\b",
+    "\\bthe (real )?reason\\b",
+    "\\btodo (video|post) .* comeca\\b",
+    "\\btudo (comeca|comecou)\\b",
+    "\\bo (verdadeiro |real )?motivo\\b"
+   ]
+  },
+  {
+   "id": "the-deadline",
+   "name": "O Prazo",
+   "shape": "Uma coisa vai mudar numa data.",
+   "example": "O formato antigo de descrição deixa de importar este mês. Veja o que entra no lugar.",
+   "fails_when": "Use só com uma data real, que dá para conferir. É a fórmula que mais rápido destrói a confiança.",
+   "match": [
+    "\\b(this|next) (week|month|year)\\b",
+    "\\bis changing\\b",
+    "\\bno longer\\b",
+    "\\bas of\\b",
+    "\\b(esta|essa|este|esse|proxima|proximo) (semana|mes|ano)\\b",
+    "\\b(esta|vai) mud(ando|ar)\\b",
+    "\\bnao (vale|funciona|existe|serve) mais\\b",
+    "\\ba partir de\\b"
+   ]
+  },
+  {
+   "id": "the-direct-address",
+   "name": "Fala Direta",
+   "shape": "Diga quem é o espectador exato nas seis primeiras palavras.",
+   "example": "Se você tem menos de mil inscritos, este é o único vídeo que você precisa ver esta semana.",
+   "fails_when": "Estreito ganha de amplo. 'Se você faz vídeos' não fala com ninguém.",
+   "match": [
+    "^if you\\b",
+    "\\bfor (anyone|everyone|people) who\\b",
+    "\\byou specifically\\b",
+    "^se (voce|vc|tu)\\b",
+    "\\b(pra|para) (quem|todo mundo que|todos que)\\b",
+    "\\b(voce especificamente|justamente voce)\\b"
+   ]
+  }
+ ]
+}
