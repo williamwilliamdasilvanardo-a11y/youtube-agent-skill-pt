@@ -1,52 +1,62 @@
 #!/usr/bin/env python3
-"""retention.py - read a YouTube Studio audience-retention export and find the leaks.
+"""retention.py - lê a exportação de retenção de público do YouTube Studio e encontra os vazamentos.
 
-    python3 retention.py retention.csv
-    python3 retention.py retention.csv --transcript transcript.srt   # names what was said at each drop
-    python3 retention.py retention.csv --json
+    python3 retention.py retencao.csv
+    python3 retention.py retencao.csv --duration 600                 # duração do vídeo em segundos
+    python3 retention.py retencao.csv --transcript transcricao.srt   # diz o que era falado em cada queda
+    python3 retention.py retencao.csv --json
 
-Get the file from Studio: Analytics -> a video -> Engagement -> the audience-retention chart ->
-the download icon -> "Audience retention". Two columns, a position (percent or seconds) and a
-percentage still watching.
+Pegue o arquivo no Studio: um vídeo -> Estatísticas -> Engajamento -> o gráfico de retenção do
+público -> o ícone de download. Duas colunas: uma posição (porcentagem ou segundos) e a porcentagem
+que ainda está assistindo. Aceita CSV com vírgula ou ponto e vírgula, e números com vírgula decimal
+("45,3") ou ponto decimal ("45.3").
 
-It reports three things, because they are three different problems with three different fixes:
-  HOOK LEAK    what you lost in the first 30 seconds
-  CLIFFS       single steep drops - a specific moment people left at
-  SLIDE        the steady bleed rate across the flat middle
+Mostra três coisas, porque são três problemas diferentes com três soluções diferentes:
+  VAZAMENTO DO GANCHO   o que você perdeu nos primeiros 30 segundos
+  QUEDAS                descidas íngremes únicas - um momento específico em que as pessoas saíram
+  DESLIZE               a perda constante pelo meio, que é plano e lento
 
-With --transcript it prints what you were saying at each cliff, which is the only version of this
-report you can act on without scrubbing the video yourself.
+Com --transcript mostra o que você estava falando em cada queda, que é a única versão deste
+relatório em que dá para agir sem ficar procurando no vídeo.
 """
-import csv, json, os, re, sys
+import csv, io, json, os, re, sys
+
+def num(c):
+    c = c.strip().replace("%", "").replace("\u00a0", "").replace(" ", "")
+    if not c: return None
+    if "," in c and "." in c:
+        # o último separador é o decimal: 1.234,5 ou 1,234.5
+        c = c.replace(".", "").replace(",", ".") if c.rfind(",") > c.rfind(".") else c.replace(",", "")
+    elif "," in c:
+        # só vírgula: é decimal (45,3), a menos que pareça milhar (1,234 ou 12,345,678)
+        c = c.replace(",", "") if re.fullmatch(r"\d{1,3}(,\d{3})+", c) else c.replace(",", ".")
+    try: return float(c)
+    except ValueError: return None
 
 def load_csv(path):
+    text = open(path, encoding="utf-8-sig", errors="replace").read()
+    try: dialect = csv.Sniffer().sniff(text[:4096], delimiters=",;\t")
+    except csv.Error: dialect = csv.excel
     rows = []
-    with open(path, newline="", encoding="utf-8-sig", errors="replace") as fh:
-        for r in csv.reader(fh):
-            nums = []
-            for c in r:
-                c = c.strip().replace("%", "").replace(",", "")
-                try: nums.append(float(c))
-                except ValueError: nums.append(None)
-            vals = [n for n in nums if n is not None]
-            if len(vals) >= 2: rows.append((vals[0], vals[1]))
+    for r in csv.reader(io.StringIO(text), dialect):
+        vals = [n for n in (num(c) for c in r) if n is not None]
+        if len(vals) >= 2: rows.append((vals[0], vals[1]))
     return rows
 
 def main():
     a = sys.argv[1:]
     as_json = "--json" in a; a = [x for x in a if x != "--json"]
     tr = a[a.index("--transcript") + 1] if "--transcript" in a else None
-    files = [x for x in a if not x.startswith("--") and x != tr]
+    dur = float(a[a.index("--duration") + 1]) if "--duration" in a else None
+    files = [x for x in a if not x.startswith("--") and x != tr and not re.match(r"^[\d.]+$", x)]
     if not files or not os.path.exists(files[0]): print(__doc__); sys.exit(1)
     rows = load_csv(files[0])
-    if len(rows) < 8: print("could not read at least 8 data points from that csv"); sys.exit(1)
+    if len(rows) < 8: print("não consegui ler pelo menos 8 pontos desse csv"); sys.exit(1)
     xs = [r[0] for r in rows]; ys = [r[1] for r in rows]
     pct_axis = max(xs) <= 100.5
-    dur = None
-    if "--duration" in a: dur = float(a[a.index("--duration") + 1])
     def at(x): return (x / 100.0 * dur) if (pct_axis and dur) else x
     start = ys[0] or 100.0
-    # HOOK: the first 30 seconds, or the first 10% when the axis is a percentage and we have no duration
+    # GANCHO: os primeiros 30 segundos, ou os primeiros 10% quando o eixo é porcentagem e não há duração
     cutoff = 30.0 if not pct_axis else (30.0 / dur * 100 if dur else 10.0)
     hook_end = min((y for x, y in rows if x <= cutoff), default=start)
     hook_leak = start - hook_end
@@ -59,7 +69,7 @@ def main():
     cliffs = [{"from": round(a1, 2), "to": round(b1, 2), "lost": round(d, 2),
                "at_seconds": round(at(a1), 1) if (not pct_axis or dur) else None}
               for _, a1, b1, d in drops[:5] if d > 0.8]
-    mid = [d for d, x0, _, _ in [(r[0], r[1], r[2], r[3]) for r in drops] if x0 > cutoff]
+    mid = [r[0] for r in drops if r[1] > cutoff]
     slide = sum(mid) / len(mid) if mid else 0
     said = {}
     if tr and os.path.exists(tr):
@@ -73,18 +83,18 @@ def main():
             said[str(c["from"])] = " ".join(near)[:140]
     out = {"points": len(rows), "start": start, "hook_leak": round(hook_leak, 2),
            "end": ys[-1], "cliffs": cliffs, "slide_per_unit": round(slide, 3), "said": said}
-    if as_json: print(json.dumps(out, indent=1)); return
-    print(f"\n  {files[0]}   {len(rows)} points   {ys[0]:.1f}% -> {ys[-1]:.1f}%\n")
-    verdict = "healthy" if hook_leak < 25 else "leaking" if hook_leak < 40 else "severe"
-    print(f"  HOOK LEAK   {hook_leak:.1f}% lost in the opening   [{verdict}]")
-    print(f"              under 25 is healthy for this length. Fix the first line before anything else.\n")
-    print("  CLIFFS      the moments people actually left")
+    if as_json: print(json.dumps(out, indent=1, ensure_ascii=False)); return
+    print(f"\n  {files[0]}   {len(rows)} pontos   {ys[0]:.1f}% -> {ys[-1]:.1f}%\n")
+    verdict = "saudável" if hook_leak < 25 else "vazando" if hook_leak < 40 else "grave"
+    print(f"  VAZAMENTO DO GANCHO   {hook_leak:.1f}% perdidos na abertura   [{verdict}]")
+    print( "                        menos de 25 é saudável. Corrija a primeira frase antes de qualquer outra coisa.\n")
+    print( "  QUEDAS                os momentos em que as pessoas realmente saíram")
     for c in cliffs:
-        where = f"{c['at_seconds']:.0f}s" if c["at_seconds"] is not None else f"{c['from']}"
-        print(f"    -{c['lost']:5.1f}%  at {where:>8}" + (f"   \"{said.get(str(c['from']),'')}\"" if said else ""))
-    if not cliffs: print("    none steeper than 0.8% - the loss is all slide, not moments")
-    print(f"\n  SLIDE       {slide:.3f}% per unit across the middle")
-    print( "              a flat slide is pacing, not content. Cut the middle, do not rewrite it.\n")
+        where = f"{c['at_seconds']:.0f}s" if c["at_seconds"] is not None else f"{c['from']}%"
+        print(f"    -{c['lost']:5.1f}%  em {where:>8}" + (f"   \"{said.get(str(c['from']),'')}\"" if said else ""))
+    if not cliffs: print("    nenhuma mais íngreme que 0,8% - a perda é toda deslize, não momentos")
+    print(f"\n  DESLIZE               {slide:.3f}% por unidade no meio")
+    print( "                        deslize plano é ritmo, não conteúdo. Corte o meio, não reescreva.\n")
 
 if __name__ == "__main__":
     main()

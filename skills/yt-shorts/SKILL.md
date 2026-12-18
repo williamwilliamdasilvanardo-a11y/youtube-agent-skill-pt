@@ -1,36 +1,39 @@
 ---
 name: yt-shorts
 description: >-
-  Find the Shorts hiding inside a long video and write them, using the
-  transcript to pick self-contained moments. Use for "cut this into shorts",
-  "clip this", "repurpose this video", "what should I clip".
+  Encontra os Shorts escondidos dentro de um vídeo longo e escreve cada
+  um, usando a transcrição para escolher momentos que se sustentam
+  sozinhos. Use para "corta isso em shorts", "faz cortes", "reaproveita
+  este vídeo", "o que eu corto".
 ---
 
 # yt-shorts
 
-A Short cut out of a long video is not a clip of the best moment. It is a moment that **survives
-without the video around it**, which is a much smaller set.
+Um Short tirado de um vídeo longo não é um trecho do melhor momento. É um momento que **sobrevive sem
+o vídeo em volta**, e esse conjunto é bem menor.
 
-## Picking
+Escreva tudo em português do Brasil, para público brasileiro, a menos que o usuário peça outro idioma.
 
-Read the transcript and find spans of 20-55 seconds where all three are true:
+## Escolhendo
 
-1. It opens on a complete thought. If the first sentence needs the previous minute, it is not a Short.
-2. There is a turn in it - a claim, then something that complicates or proves it.
-3. It ends on a line, not a trail-off.
+Leia a transcrição e encontre trechos de 20 a 55 segundos em que as três coisas são verdade:
 
-Rank the candidates and show the user the top five with their timecodes and first line, so they can
-reject one without reading the whole transcript.
+1. Começa num pensamento completo. Se a primeira frase precisa do minuto anterior, não é um Short.
+2. Tem uma virada - uma afirmação, e depois algo que complica ou prova.
+3. Termina numa frase, não num fim arrastado.
 
-## Writing each one
+Ordene os candidatos e mostre ao usuário os cinco melhores com o tempo e a primeira frase, para que
+dê para recusar um sem ler a transcrição inteira.
 
-- **A NEW first line.** The long video's line assumes context this viewer does not have. Write the
-  replacement and run it through `../yt-script/hookscore.py`.
-- **On-screen text for the first two seconds**, different words from the spoken line.
-- **A loop point**: what the last line sets up so the first line answers it.
-- Vertical framing note - what gets cropped out of a 16:9 frame and whether that matters.
+## Escrevendo cada um
 
-## The gate
+- **Uma primeira frase NOVA.** A frase do vídeo longo pressupõe um contexto que este espectador não
+  tem. Escreva a substituta e passe pelo `../yt-script/hookscore.py`.
+- **Texto na tela nos dois primeiros segundos**, com palavras diferentes da frase falada.
+- **Um ponto de loop**: o que a última frase prepara para que a primeira responda.
+- Nota de enquadramento vertical - o que é cortado de um quadro 16:9 e se isso importa.
 
-Nothing here publishes. This skill writes and you publish. Every output ends in a block the user
-copies, and the last line of every run is the question: **ship it, or change it?**
+## A trava
+
+Nada aqui publica. Esta skill escreve e você publica. Toda entrega termina num bloco que o usuário
+copia, e a última linha de toda execução é a pergunta: **publica assim ou muda alguma coisa?**

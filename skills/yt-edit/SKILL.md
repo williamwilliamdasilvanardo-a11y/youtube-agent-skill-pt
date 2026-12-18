@@ -1,39 +1,45 @@
 ---
 name: yt-edit
 description: >-
-  Turn a raw recording's transcript into an edit decision list - dead air,
-  filler cues and retakes, with timecodes. Use for "edit this", "cut the
-  dead space", "tighten this video", "I rambled", or any request to shorten
-  footage from a transcript.
+  Transforma a transcrição de uma gravação bruta numa lista de cortes -
+  silêncios, muletas e regravações, com marcação de tempo. Use para "edita
+  isso", "corta os espaços mortos", "deixa esse vídeo mais enxuto", "eu
+  enrolei", ou qualquer pedido para encurtar uma gravação a partir da
+  transcrição.
 ---
 
 # yt-edit
 
-An edit decision list from a timestamped transcript. It prints the cuts. You apply them.
+Uma lista de cortes a partir de uma transcrição com marcação de tempo. Ela mostra os cortes. Você
+aplica.
+
+Escreva tudo em português do Brasil, para público brasileiro, a menos que o usuário peça outro idioma.
 
 ```bash
-python3 deadair.py transcript.srt              # srt, vtt or whisper json
-python3 deadair.py transcript.srt --floor 0.35 --json
+python3 deadair.py transcricao.srt              # srt, vtt ou json do whisper
+python3 deadair.py transcricao.srt --floor 0.35 --json
 ```
 
-No transcript yet? Ask for one, or produce one first - `whisper`, `faster-whisper`, or the caption
-track YouTube generates on an unlisted upload all work. Do not guess at timings.
+Ainda sem transcrição? Peça uma, ou gere uma antes - `whisper`, `faster-whisper` ou a legenda
+automática que o YouTube gera num envio não listado funcionam. Não chute os tempos.
 
-## What it finds
+## O que ela encontra
 
-- **DEAD** - gaps longer than the floor, trimmed from the MIDDLE so both sides keep a breath.
-  Cutting flush against speech is what makes a tightened take sound gasping.
-- **FILLER** - cues that are nothing but "um", "so yeah", "basically".
-- **REPEAT** - a sentence restarted. Compared against the last cue that was actually speech, not
-  the literal previous cue, because most retakes have an "um" between the two attempts.
+- **SILÊNCIO** - pausas maiores que o limite, cortadas pelo MEIO para que os dois lados mantenham uma
+  respiração. Cortar colado na fala é o que faz um take enxugado soar ofegante.
+- **MULETA** - trechos que são só "é...", "tipo", "então", "né", "basicamente" (ou "um", "so yeah"
+  em inglês).
+- **REPETIÇÃO** - uma frase recomeçada. Comparada com o último trecho que foi fala de verdade, não
+  com o trecho literalmente anterior, porque a maioria das regravações tem um "é..." entre as duas
+  tentativas.
 
-## What it will not do
+## O que ela não faz
 
-It does not touch media. It has no opinion about your B-roll. A 40% cut on the report is a 40% cut
-of SPEECH, and if the video has a long silent demo in it that number is wrong - check the report
-against the footage before you trust the runtime at the bottom.
+Não mexe na mídia. Não tem opinião sobre suas imagens de apoio. Um corte de 40% no relatório é um
+corte de 40% da FALA, e se o vídeo tem uma demonstração longa sem fala esse número está errado -
+compare o relatório com a gravação antes de confiar na duração final.
 
-## The gate
+## A trava
 
-Nothing here publishes. This skill writes and you publish. Every output ends in a block the user
-copies, and the last line of every run is the question: **ship it, or change it?**
+Nada aqui publica. Esta skill escreve e você publica. Toda entrega termina num bloco que o usuário
+copia, e a última linha de toda execução é a pergunta: **publica assim ou muda alguma coisa?**

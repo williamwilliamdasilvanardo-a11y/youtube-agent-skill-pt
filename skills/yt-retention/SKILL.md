@@ -1,41 +1,45 @@
 ---
 name: yt-retention
 description: >-
-  Read a YouTube Studio audience-retention export and find where viewers
-  actually leave, then say what to change. Use for "why do people stop
-  watching", "my retention is bad", a pasted retention chart or CSV, or "fix
-  my pacing".
+  Lê a exportação de retenção de público do YouTube Studio e encontra onde
+  os espectadores realmente saem, depois diz o que mudar. Use para "por
+  que as pessoas param de assistir", "minha retenção está ruim", um
+  gráfico ou CSV de retenção colado, ou "arruma meu ritmo".
 ---
 
 # yt-retention
 
-The retention graph is the only honest feedback YouTube gives you. Almost nobody exports it.
+O gráfico de retenção é o único retorno honesto que o YouTube dá. Quase ninguém exporta.
+
+Escreva tudo em português do Brasil, para público brasileiro, a menos que o usuário peça outro idioma.
 
 ```bash
-python3 retention.py retention.csv --duration 600
-python3 retention.py retention.csv --transcript transcript.srt
+python3 retention.py retencao.csv --duration 600
+python3 retention.py retencao.csv --transcript transcricao.srt
 ```
 
-Getting the file: Studio -> a video -> Analytics -> Engagement -> the audience-retention chart ->
-the download icon -> "Audience retention".
+Pegando o arquivo: Studio -> um vídeo -> Estatísticas -> Engajamento -> o gráfico de retenção do
+público -> o ícone de download. Os nomes dos menus podem variar um pouco. A ferramenta aceita CSV
+com vírgula ou ponto e vírgula, e números com vírgula ou ponto decimal.
 
-## Three different problems
+## Três problemas diferentes
 
-- **HOOK LEAK** - what is lost in the first 30 seconds. Under 25% is healthy. This is always the
-  first thing to fix and it is always the first fifteen seconds of script, never the edit.
-- **CLIFFS** - single steep drops. A cliff is a moment: a topic change with no signposting, a
-  sponsor read, a long setup. With `--transcript` the tool prints what was being said there, which
-  is what makes the report actionable instead of interesting.
-- **SLIDE** - the steady bleed across the middle. A flat slide is pacing. The fix is cutting, not
-  rewriting.
+- **VAZAMENTO DO GANCHO** - o que se perde nos primeiros 30 segundos. Menos de 25% é saudável. É
+  sempre a primeira coisa a corrigir, e é sempre o roteiro dos primeiros quinze segundos, nunca a
+  edição.
+- **QUEDAS** - descidas íngremes únicas. Uma queda é um momento: uma mudança de assunto sem aviso,
+  uma leitura de patrocínio, uma preparação longa demais. Com `--transcript` a ferramenta mostra o
+  que estava sendo dito ali, e é isso que torna o relatório útil em vez de só interessante.
+- **DESLIZE** - a perda constante pelo meio. Um deslize plano é ritmo. A solução é cortar, não
+  reescrever.
 
-## What to hand back
+## O que entregar
 
-Name the single biggest leak and one change for it. Not a list of five. Then, only if asked, the
-rest. And if the hook leak is healthy and the slide is flat, say the video is fine and the problem
-is packaging - send them to `/yt-package`.
+Diga o maior vazamento e uma mudança para ele. Não uma lista de cinco. Depois, só se pedirem, o
+resto. E se o vazamento do gancho estiver saudável e o deslize for plano, diga que o vídeo está bom
+e que o problema é a embalagem - mande para o `/yt-package`.
 
-## The gate
+## A trava
 
-Nothing here publishes. This skill writes and you publish. Every output ends in a block the user
-copies, and the last line of every run is the question: **ship it, or change it?**
+Nada aqui publica. Esta skill escreve e você publica. Toda entrega termina num bloco que o usuário
+copia, e a última linha de toda execução é a pergunta: **publica assim ou muda alguma coisa?**

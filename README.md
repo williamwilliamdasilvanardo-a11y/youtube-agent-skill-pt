@@ -1,109 +1,68 @@
-# The YouTube agent skill
+# YouTube agent skill, em português
 
-Eleven Claude skills that run a YouTube channel. Free, MIT, no signup, no API key, nothing to
-connect.
+Tradução e adaptação para português do Brasil do pacote
+[youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill), de Jake Schincariol
+(licença MIT, mantida em [`LICENSE`](LICENSE)).
 
-One of them writes your script off 21 hook formulas and scores the hook before you waste a take on
-it. One lints the title and the thumbnail as a single pairing, because writing them separately is
-why half of your click surface says the same thing twice. One reads your audience-retention export
-and tells you the exact second people left and what you were saying when they did. One turns a
-transcript into an edit decision list. One finds the Shorts already hiding inside a long video. One
-goes and finds what is working in your niche and ranks it by how far each video beat its own
-channel, not by how big the channel is.
+Onze skills do Claude para cuidar de um canal do YouTube. Os comandos continuam com os mesmos nomes
+(`/yt-script`, `/yt-package`...), mas as instruções estão em português, as entregas saem em
+português do Brasil e as ferramentas em Python entendem textos em português e em inglês.
 
-**Nothing gets published until you do it.** These skills write. You upload.
+**Nada é publicado sem você.** Estas skills escrevem. Você publica.
 
-## Install
+## O que mudou em relação ao original
 
-Paste this into Claude:
+- Todas as instruções (`SKILL.md`), as 21 fórmulas de gancho (`hooks.json`) e o modelo de voz
+  (`templates/voice.md`) estão em português.
+- As ferramentas reconhecem palavras em português: "você", "por que", "nunca", "todo mundo diz",
+  muletas como "tipo", "né" e "então", e assim por diante. Acento é opcional. Os padrões em inglês
+  continuam lá, então textos em inglês recebem a mesma nota do original.
+- `retention.py` também lê CSV com ponto e vírgula e números com vírgula decimal.
+- Se o canal ainda não tem vídeos, as skills fazem as perguntas do modelo de voz em vez de pedir
+  três vídeos.
 
-```
-https://github.com/Jakeschincariol/youtube-agent-skill
+**Atenção:** a nota do `hookscore.py` foi calibrada pelo autor original com ganchos em inglês. As
+palavras em português foram acrescentadas como equivalentes e não foram calibradas com vídeos em
+português. Use a nota como um alerta, não como uma previsão.
 
-Install this skill, then confirm /yt-script works.
-```
-
-Or do it yourself, in Claude Code:
+## Instalação
 
 ```bash
-git clone https://github.com/Jakeschincariol/youtube-agent-skill.git
-cp -r youtube-agent-skill/skills/yt-* ~/.claude/skills/
+git clone <este repositório> youtube-agent-skill-pt
+cp -r youtube-agent-skill-pt/skills/yt-* ~/.claude/skills/
 ```
 
-Or as a plugin:
+Depois preencha [`templates/voice.md`](templates/voice.md) e salve em `~/.claude/youtube/voice.md`.
 
-```
-/plugin marketplace add Jakeschincariol/youtube-agent-skill
-/plugin install youtube-agent
-```
+## As onze
 
-Project-local instead of global: copy the same folders into your repo's `.claude/skills/`. No Claude
-Code at all? Paste any single `SKILL.md` at the top of a chat and it runs as a mode. You lose the six
-Python tools, which is most of the point of `/yt-script`, `/yt-retention` and `/yt-edit`, but the
-rest works.
-
-Then spend ten minutes on [`templates/voice.md`](templates/voice.md). Copy it to
-`~/.claude/youtube/voice.md` and fill it in, or send Claude three of your own videos and say "write
-my voice.md from these". Every skill reads that file. It matters more here than anywhere else,
-because you have to say the words out loud.
-
-## The eleven
-
-| command | what it does |
+| comando | o que faz |
 | --- | --- |
-| `/yt-script` | One idea into a script. Five hooks off [21 formulas](skills/yt-script/hooks.json), scored, then the spoken script with the retention beats marked. |
-| `/yt-package` | Title and thumbnail as one pairing, linted for truncation, duplication and vagueness. |
-| `/yt-edit` | A transcript into an edit decision list: dead air, filler cues, retakes, with timecodes. |
-| `/yt-comment` | The comment section triaged into four piles, then replies in your voice. Says which one to pin. |
-| `/yt-plan` | A week that fits the hours you actually have. One anchor, one cheap one, three Shorts. |
-| `/yt-viral` | What is working in your niche, ranked by multiple over each channel's own median. |
-| `/yt-retention` | Your retention export read properly: hook leak, the cliffs, the slide, and what to change. |
-| `/yt-shorts` | The Shorts already inside a long video, with a new first line written for each. |
-| `/yt-seo` | The description, the tags that are worth having, and the three queries this should win. |
-| `/yt-chapters` | Chapters from a transcript, validated against YouTube's own rules so they render. |
-| `/yt-audit` | The whole channel, ending in ONE fix rather than twenty. |
+| `/yt-script` | Uma ideia vira roteiro. Cinco ganchos com base em [21 fórmulas](skills/yt-script/hooks.json), com nota, e depois o roteiro falado com os momentos de retenção marcados. |
+| `/yt-package` | Título e thumbnail como um par, conferidos quanto a corte, repetição e palavras vagas. |
+| `/yt-edit` | Uma transcrição vira uma lista de cortes: silêncios, muletas e regravações, com tempo. |
+| `/yt-comment` | Os comentários separados em quatro pilhas e respostas na sua voz. Diz qual fixar. |
+| `/yt-plan` | Uma semana que cabe nas horas que você tem. Uma âncora, um vídeo barato, três Shorts. |
+| `/yt-viral` | O que está funcionando no seu nicho, ordenado pelo múltiplo sobre a mediana de cada canal. |
+| `/yt-retention` | A exportação de retenção lida direito: vazamento do gancho, quedas, deslize e o que mudar. |
+| `/yt-shorts` | Os Shorts que já estão dentro de um vídeo longo, com uma primeira frase nova para cada. |
+| `/yt-seo` | A descrição, as tags que valem a pena e as três buscas que o vídeo deveria ganhar. |
+| `/yt-chapters` | Capítulos a partir de uma transcrição, validados pelas regras do YouTube. |
+| `/yt-audit` | O canal inteiro, terminando em UMA correção em vez de vinte. |
 
-## The six tools
+## As seis ferramentas
 
-Every one of these runs on a clean Python 3 with no dependencies. They are the reason the skills are
-not just prompts.
+Todas rodam num Python 3 sem nada instalado além dele.
 
 ```bash
-python3 skills/yt-script/hookscore.py --hook "one line"        # 5-property hook panel
-python3 skills/yt-package/title.py --title "..." --thumb "..." # title + thumbnail linter
-python3 skills/yt-edit/deadair.py transcript.srt               # edit decision list
-python3 skills/yt-chapters/chapters.py transcript.srt          # validated chapters
-python3 skills/yt-retention/retention.py retention.csv         # where they left, and why
-python3 skills/yt-viral/swipe.py collected.json --min 2.0      # outliers by own-channel multiple
+python3 skills/yt-script/hookscore.py --hook "uma linha"        # painel de 5 notas do gancho
+python3 skills/yt-package/title.py --title "..." --thumb "..."  # confere título + thumbnail
+python3 skills/yt-edit/deadair.py transcricao.srt               # lista de cortes
+python3 skills/yt-chapters/chapters.py transcricao.srt          # capítulos validados
+python3 skills/yt-retention/retention.py retencao.csv           # onde as pessoas saíram, e por quê
+python3 skills/yt-viral/swipe.py coletados.json --min 2.0       # vídeos fora da curva
 ```
 
-## The fine print
+## Licença
 
-The part most packs leave out.
-
-**It does not publish.** YouTube's Data API would allow it with your own OAuth, which makes this
-pack different from the LinkedIn and Instagram ones, where posting is not available at all. It is
-still not built here: every skill ends in a block you copy and a question — ship it, or change it?
-Anything that claims to run your channel unattended should be read with that distinction in mind.
-
-**`hookscore.py` is a heuristic, not a predictor.** The panel was built and calibrated against 74
-real short-form hooks (the first 15 seconds of auto-captions, top-8 and bottom-8 by views across
-five channels). It separates deliberately bad hooks from real ones well. It separates a given
-creator's hits from their own misses barely at all. A low score is a reason to look again; a high
-score is not a promise.
-
-**The formula classifier is about the words, not the result.** When `/yt-viral` says a title used
-The Statistic, that is a judgement about the title you can see, not a claim about why the video got
-its views.
-
-**`/yt-viral` reads, it does not scrape.** Public listings only. It never logs in as you and never
-touches your credentials.
-
-**Tags barely matter** and this pack says so instead of selling you a tag generator.
-
-**Nothing invents a number.** If a skill wants a figure it does not have, it asks you for it or
-writes the line without it.
-
-## Licence
-
-MIT. Use it, change it, ship it.
+MIT, a mesma do original.
