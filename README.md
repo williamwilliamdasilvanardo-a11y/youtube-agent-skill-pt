@@ -28,7 +28,7 @@ português. Use a nota como um alerta, não como uma previsão.
 ## Instalação
 
 ```bash
-git clone <este repositório> youtube-agent-skill-pt
+git clone https://github.com/williamwilliamdasilvanardo-a11y/youtube-agent-skill-pt.git
 cp -r youtube-agent-skill-pt/skills/yt-* ~/.claude/skills/
 ```
 
